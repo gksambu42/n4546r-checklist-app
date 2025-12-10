@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>N4546R Checklist App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <!-- Link to manifest -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#004080">
+
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #111; color: #fff; }
+    h1 { text-align: center; }
+    .checklist-item { margin: 8px 0; }
+    .checklist-item.checked { text-decoration: line-through; color: #888; }
+    button { margin-top: 10px; padding: 6px 12px; }
+  </style>
+</head>
+<body>
+  <h1>N4546R Cockpit Checklist</h1>
+
+  <div class="checklist-item"><input type="checkbox"> Brakes Hold</div>
+  <div class="checklist-item"><input type="checkbox"> Mixture Rich</div>
+  <div class="checklist-item"><input type="checkbox"> Master Switch ON</div>
+
+  <button id="resetBtn">🔴 RESET CHECKLIST</button>
+
+  <script>
+    // Persist checkboxes
+    const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+    checkboxes.forEach((cb, i) => {
+      const saved = localStorage.getItem("cb-" + i);
+      if (saved === "true") {
+        cb.checked = true;
+        cb.parentElement.classList.add("checked");
+      }
+      cb.addEventListener("change", () => {
+        cb.parentElement.classList.toggle("checked", cb.checked);
+        localStorage.setItem("cb-" + i, cb.checked);
+      });
+    });
+
+    // Reset button
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      checkboxes.forEach((cb, i) => {
+        cb.checked = false;
+        cb.parentElement.classList.remove("checked");
+        localStorage.removeItem("cb-" + i);
+      });
+    });
+
+    // Register service worker
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("service-worker.js")
+        .then(reg => console.log("Service worker registered:", reg))
+        .catch(err => console.error("Service worker registration failed:", err));
+    }
+  </script>
+</body>
+</html>
